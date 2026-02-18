@@ -181,19 +181,15 @@ export async function parseElectionResultsStream(
         batch.push(result);
       }
 
-      // When batch is full, queue it for processing
       if (batch.length >= batchSize) {
         pendingBatches.push({ batch, errors });
         batch = [];
         errors = [];
-        
-        // Process batches asynchronously
         processBatch().catch(reject);
       }
     });
 
     stream.on('end', async () => {
-      // Process remaining items
       if (batch.length > 0 || errors.length > 0) {
         pendingBatches.push({ batch, errors });
       }
@@ -228,8 +224,7 @@ export async function* streamParseGenerator(
     const { result, error } = parseConstituencyLine(fields, i + 1);
     
     yield { result, error, line: i + 1 };
-    
-    // Yield control back to event loop periodically
+
     if (i % 100 === 0) {
       await new Promise(resolve => setImmediate(resolve));
     }

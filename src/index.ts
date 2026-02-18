@@ -15,28 +15,18 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Trust proxy if behind a load balancer
 if (isProduction) {
   app.set('trust proxy', 1);
 }
 
-// Middleware
 app.use(cors());
-
-// Request body size limits - prevent memory overload from large payloads
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-
-// Request timeout - prevent hanging requests (2 minutes for file uploads)
 app.use(requestTimeout(120000));
-
-// Memory monitoring (warn at 500MB in production, 200MB in development)
 app.use(memoryMonitor(isProduction ? 500 : 200));
 
-// API Routes
 app.use('/api', apiRoutes);
 
-// Health check endpoint with system info
 app.get('/api/health', (req: Request, res: Response) => {
   const memUsage = process.memoryUsage();
   res.json({
@@ -51,7 +41,6 @@ app.get('/api/health', (req: Request, res: Response) => {
   });
 });
 
-// Test database connection endpoint
 app.get('/api/db-test', async (req: Request, res: Response) => {
   try {
     const [result] = await sequelize.query('SELECT NOW() as current_time');
@@ -75,10 +64,8 @@ app.get('/api/db-test', async (req: Request, res: Response) => {
   }
 });
 
-// Global error handler - must be last
 app.use(globalErrorHandler);
 
-// Graceful shutdown handler
 const gracefulShutdown = async (signal: string) => {
   console.log(`\n${signal} received. Starting graceful shutdown...`);
   

@@ -39,11 +39,9 @@ function parseLine(line: string): string[] {
 
   while (i < line.length) {
     if (line[i] === '\\' && i + 1 < line.length && line[i + 1] === ',') {
-      // Escaped comma - part of the value
       current += ',';
       i += 2;
     } else if (line[i] === ',') {
-      // Field separator
       result.push(current.trim());
       current = '';
       i++;
@@ -53,7 +51,6 @@ function parseLine(line: string): string[] {
     }
   }
 
-  // Don't forget the last field
   if (current.length > 0 || line.endsWith(',')) {
     result.push(current.trim());
   }
@@ -94,14 +91,12 @@ function parseConstituencyLine(
 
   const parties: PartyResult[] = [];
 
-  // Process pairs of votes and party codes
-  // Format: votes1,party1,votes2,party2,...
   for (let i = 1; i < fields.length - 1; i += 2) {
     const votesStr = fields[i];
     const partyCode = fields[i + 1];
 
     if (!partyCode) {
-      continue; // Skip incomplete pairs
+      continue;
     }
 
     const votes = parseInt(votesStr, 10);
@@ -147,7 +142,6 @@ export function parseElectionResults(fileContent: string): ParseResult {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
 
-    // Skip empty lines
     if (!line) {
       continue;
     }

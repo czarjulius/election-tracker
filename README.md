@@ -334,75 +334,6 @@ cd frontend && npm run dev
 | `npm run docker:down` | Stop all Docker containers |
 | `npm run docker:logs` | View Docker logs |
 
-## Project Structure
-
-```
-├── src/                          # Backend API
-│   ├── index.ts                  # Express app entry point
-│   ├── db/
-│   │   ├── index.ts              # DB initialization & model exports
-│   │   ├── sequelize.ts          # Sequelize connection configuration
-│   │   ├── Constituency.ts       # Constituency Sequelize model
-│   │   └── PartyResult.ts        # PartyResult Sequelize model
-│   ├── helpers/
-│   │   ├── parser.ts             # Election results file parser
-│   │   └── streamParser.ts       # Streaming parser for large files
-│   ├── middlewares/
-│   │   ├── upload.ts             # Multer file upload middleware
-│   │   └── errorHandler.ts       # Global error & timeout handlers
-│   ├── modules/
-│   │   ├── constituencies/
-│   │   │   ├── index.ts                      # Barrel export
-│   │   │   ├── constituencies.interface.ts   # TypeScript interfaces
-│   │   │   ├── constituencies.service.ts     # Business logic
-│   │   │   ├── constituencies.controller.ts  # Request handlers
-│   │   │   └── constituencies.route.ts       # Route definitions
-│   │   ├── results/
-│   │   │   ├── index.ts                      # Barrel export
-│   │   │   ├── results.interface.ts          # TypeScript interfaces
-│   │   │   ├── results.service.ts            # Business logic
-│   │   │   ├── results.controller.ts         # Request handlers
-│   │   │   └── results.route.ts              # Route definitions
-│   │   └── upload/
-│   │       ├── index.ts                      # Barrel export
-│   │       ├── upload.interface.ts           # TypeScript interfaces
-│   │       ├── upload.service.ts             # Business logic (batch processing)
-│   │       ├── upload.controller.ts          # Request handlers
-│   │       └── upload.route.ts               # Route definitions
-│   ├── routes/
-│   │   └── index.ts              # Main router aggregating module routes
-│   └── schema.sql                # Database schema (for reference)
-├── frontend/                     # Next.js React Frontend
-│   ├── src/
-│   │   ├── app/                  # Next.js App Router pages
-│   │   │   ├── page.tsx                  # Home page
-│   │   │   ├── constituencies/           # Constituency view (paginated)
-│   │   │   ├── parliament/               # Parliament distribution
-│   │   │   └── upload/                   # File upload
-│   │   ├── components/           # Reusable React components
-│   │   ├── lib/                  # API client & utilities
-│   │   └── types/                # TypeScript type definitions
-│   ├── package.json
-│   └── Dockerfile
-├── public/                       # Legacy static UI (optional)
-├── docker-compose.yml            # Docker services configuration
-├── Dockerfile                    # Node.js API container
-└── package.json
-```
-
-## Architecture
-
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Browser   │────▶│  Express    │────▶│ PostgreSQL  │
-│     UI      │◀────│    API      │◀────│   Database  │
-└─────────────┘     └─────────────┘     └─────────────┘
-                          │
-                    ┌─────┴─────┐
-                    │ Sequelize │
-                    │    ORM    │
-                    └───────────┘
-```
 
 ## Tech Stack
 
@@ -453,28 +384,6 @@ npm run test:unit
 
 # Run only integration tests
 npm run test:integration
-```
-
-### Test Structure
-
-```
-src/__tests__/
-├── setup.ts                      # Jest setup configuration
-├── helpers/
-│   ├── parser.test.ts            # Parser unit tests (24 tests)
-│   └── streamParser.test.ts      # Streaming parser tests (9 tests)
-├── middlewares/
-│   └── errorHandler.test.ts      # Middleware tests (7 tests)
-├── modules/
-│   ├── constituencies.controller.test.ts  # Controller tests (11 tests)
-│   └── upload.controller.test.ts          # Upload tests (10 tests)
-├── integration/
-│   └── api.test.ts               # API integration tests (15 tests)
-├── mocks/
-│   └── db.mock.ts                # Database mocks
-└── utils/
-    └── testApp.ts                # Test utilities
-```
 
 ### Test Coverage
 
@@ -496,28 +405,3 @@ Coverage reports are generated in the `coverage/` directory.
 | Controllers | 21 | Request/response handling, validation |
 | API Integration | 15 | Full request cycle with mocked database |
 
-### Testing Large File Handling
-
-To test the streaming parser and batch processing:
-
-```bash
-# Generate a large test file (10,000 constituencies)
-for i in $(seq 1 10000); do
-  echo "Test Constituency $i,$((RANDOM % 10000)),C,$((RANDOM % 8000)),L,$((RANDOM % 3000)),LD"
-done > large-test.txt
-
-# Upload the large file
-curl -X POST -F "file=@large-test.txt" http://localhost:3000/api/upload
-
-# Response will show streaming mode was used:
-{
-  "success": true,
-  "message": "File processed successfully",
-  "stats": {
-    "fileSize": "450.23KB",
-    "processingMode": "streaming",
-    "validResults": 10000,
-    ...
-  }
-}
-```

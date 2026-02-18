@@ -26,17 +26,14 @@ function transformConstituencyDetails(
     }
   }
 
-  // Calculate percentages
   if (totalVotes > 0) {
     for (const party of parties) {
       party.percentage = Number(((party.votes / totalVotes) * 100).toFixed(2));
     }
   }
 
-  // Sort by votes descending
   parties.sort((a, b) => b.votes - a.votes);
 
-  // Determine winner
   let winner: ConstituencyDetails['winner'] = null;
   if (parties.length > 0 && totalVotes > 0) {
     const topParty = parties[0];

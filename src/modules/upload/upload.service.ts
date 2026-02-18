@@ -2,7 +2,6 @@ import { Op } from 'sequelize';
 import { sequelize, Constituency, PartyResult } from '../../db';
 import { ParseResult, ImportResult, ConstituencyResult, ParseError } from './upload.interface';
 
-// Batch size for bulk operations - prevents memory overload
 const BATCH_SIZE = 100;
 
 /**
@@ -32,8 +31,7 @@ export async function importElectionResults(
       result.created += batchResult.created;
       result.updated += batchResult.updated;
       result.errors.push(...batchResult.errors);
-      
-      // Yield to event loop to prevent blocking
+
       await new Promise(resolve => setImmediate(resolve));
     }
   } catch (error: any) {
