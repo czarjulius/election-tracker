@@ -12,6 +12,9 @@ RUN npm ci
 # Copy source files
 COPY . .
 
+# Ensure `public` directory exists so the production stage can COPY it
+RUN mkdir -p /app/public
+
 # Build the application
 RUN npm run build
 

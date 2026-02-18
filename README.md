@@ -1,6 +1,6 @@
 # 🗳️ Election Results Tracker
 
-A full-stack application for ingesting, processing, and displaying UK election results in real-time.
+A full-stack application for ingesting, processing, and displaying election results in real-time.
 
 ## Features
 
@@ -24,6 +24,7 @@ docker compose up --build -d
 ```
 
 This single command will:
+
 1. **Build** the backend API (Express + Sequelize)
 2. **Build** the frontend (Next.js)
 3. **Start** PostgreSQL database with schema initialization
@@ -31,11 +32,12 @@ This single command will:
 5. **Start** the frontend (waits for API)
 
 ### Access the application:
-| Service | URL |
-|---------|-----|
+
+| Service      | URL                   |
+| ------------ | --------------------- |
 | **Frontend** | http://localhost:3001 |
-| **API** | http://localhost:3000 |
-| **Database** | localhost:5432 |
+| **API**      | http://localhost:3000 |
+| **Database** | localhost:5432        |
 
 ### Docker Commands
 
@@ -88,6 +90,7 @@ modules/<feature>/
 ## Web UI Pages
 
 ### Constituency View (`/constituencies`)
+
 - Search constituencies by name
 - View all constituencies in a grid
 - Click on any constituency to see detailed results:
@@ -96,12 +99,14 @@ modules/<feature>/
   - Full breakdown table with percentages
 
 ### Parliament Distribution (`/parliament`)
+
 - Summary statistics (total seats, votes, constituencies)
 - Leading party banner with majority status
 - Hemicycle visualization of seat distribution
 - Side-by-side comparison of seats vs vote share
 
 ### Upload Results (`/upload`)
+
 - Drag-and-drop file upload
 - Processing status with statistics
 - Error reporting for malformed data
@@ -112,28 +117,33 @@ modules/<feature>/
 The application is optimized to handle very large election result files without crashing or blocking:
 
 ### Streaming Parser
+
 - Files >5MB are automatically processed using a streaming parser
 - Line-by-line processing prevents memory overload
 - Progress logging for large file uploads
 
 ### Batch Database Operations
+
 - Constituencies are processed in batches of 100
 - Uses `bulkCreate` with `updateOnDuplicate` for efficient upserts
 - Yields to event loop between batches to prevent blocking
 
 ### Connection Pooling
+
 - Production: 20 concurrent database connections
 - Development: 10 concurrent database connections
 - Statement timeout: 30 seconds (prevents long-running query blocks)
 - Automatic retry for transient connection errors
 
 ### Request Handling
+
 - Request timeout: 2 minutes for file uploads
 - Memory monitoring with warnings at 500MB (production) / 200MB (development)
 - Request body size limit: 10MB for JSON payloads
 - File upload limit: 50MB (memory) / 500MB (disk storage)
 
 ### Graceful Shutdown
+
 - Proper handling of SIGTERM/SIGINT signals
 - Database connections are closed cleanly
 - Uncaught exceptions trigger graceful shutdown
@@ -206,6 +216,7 @@ curl http://localhost:3000/api/constituencies/Cambridge
 ```
 
 **Paginated Response Format:**
+
 ```json
 {
   "success": true,
@@ -229,6 +240,7 @@ curl http://localhost:3000/api/results
 ```
 
 Response includes:
+
 - Total votes by party
 - MPs (seats) by party
 - Total constituencies
@@ -243,6 +255,7 @@ constituency_name,votes1,party_code1,votes2,party_code2,...
 ```
 
 Example:
+
 ```
 Cambridge,9789,C,8708,L,410,LD,158,Ind,2054,UKIP,3416,G
 Bedford,6643,C,5276,L,2049,LD,266,Ind,2531,UKIP,2671,G
@@ -252,14 +265,14 @@ Bedford,6643,C,5276,L,2049,LD,266,Ind,2531,UKIP,2671,G
 
 ### Party Codes
 
-| Code | Party |
-|------|-------|
-| C | Conservative |
-| L | Labour |
-| LD | Liberal Democrats |
-| G | Green |
-| UKIP | UKIP |
-| Ind | Independent |
+| Code | Party             |
+| ---- | ----------------- |
+| C    | Conservative      |
+| L    | Labour            |
+| LD   | Liberal Democrats |
+| G    | Green             |
+| UKIP | UKIP              |
+| Ind  | Independent       |
 
 ## Update Logic
 
@@ -298,6 +311,7 @@ cd frontend && npm run dev
 ```
 
 **Access:**
+
 - Frontend: http://localhost:3001
 - API: http://localhost:3000
 
@@ -305,39 +319,39 @@ cd frontend && npm run dev
 
 **API (root directory):**
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start API development server with hot reload |
-| `npm run build` | Build TypeScript to JavaScript |
-| `npm start` | Start production API server |
-| `npm run typecheck` | Check TypeScript types |
-| `npm test` | Run all tests |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run test:coverage` | Run tests with coverage report |
-| `npm run test:unit` | Run unit tests only |
-| `npm run test:integration` | Run integration tests only |
+| Command                    | Description                                  |
+| -------------------------- | -------------------------------------------- |
+| `npm run dev`              | Start API development server with hot reload |
+| `npm run build`            | Build TypeScript to JavaScript               |
+| `npm start`                | Start production API server                  |
+| `npm run typecheck`        | Check TypeScript types                       |
+| `npm test`                 | Run all tests                                |
+| `npm run test:watch`       | Run tests in watch mode                      |
+| `npm run test:coverage`    | Run tests with coverage report               |
+| `npm run test:unit`        | Run unit tests only                          |
+| `npm run test:integration` | Run integration tests only                   |
 
 **Frontend (`frontend/` directory):**
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start Next.js development server |
-| `npm run build` | Build production frontend |
-| `npm start` | Start production frontend server |
-| `npm run lint` | Run ESLint |
+| Command         | Description                      |
+| --------------- | -------------------------------- |
+| `npm run dev`   | Start Next.js development server |
+| `npm run build` | Build production frontend        |
+| `npm start`     | Start production frontend server |
+| `npm run lint`  | Run ESLint                       |
 
 **Docker (root directory):**
 
-| Command | Description |
-|---------|-------------|
-| `npm run docker:up` | Start all Docker containers |
-| `npm run docker:down` | Stop all Docker containers |
-| `npm run docker:logs` | View Docker logs |
-
+| Command               | Description                 |
+| --------------------- | --------------------------- |
+| `npm run docker:up`   | Start all Docker containers |
+| `npm run docker:down` | Stop all Docker containers  |
+| `npm run docker:logs` | View Docker logs            |
 
 ## Tech Stack
 
 ### Backend
+
 - **Express.js** - Web framework
 - **Sequelize** - ORM for PostgreSQL
 - **TypeScript** - Type safety
@@ -345,11 +359,13 @@ cd frontend && npm run dev
 - **Streaming Parser** - Memory-efficient large file processing
 
 ### Frontend
+
 - **Next.js 14** - React framework with App Router
 - **Tailwind CSS** - Utility-first styling
 - **TypeScript** - Type safety
 
 ### Infrastructure
+
 - **PostgreSQL 16** - Database with connection pooling
 - **Docker Compose** - Container orchestration
 - **Graceful Shutdown** - Clean process termination
@@ -405,3 +421,4 @@ Coverage reports are generated in the `coverage/` directory.
 | Controllers | 21 | Request/response handling, validation |
 | API Integration | 15 | Full request cycle with mocked database |
 
+```
