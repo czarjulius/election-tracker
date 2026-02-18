@@ -1,0 +1,68 @@
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: election-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: elections
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d elections"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - election-network
+
+  # Node.js API Server
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: election-api
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: elections
+      DB_USER: postgres
+      DB_PASSWORD: password
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - election-network
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: election-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+      API_URL: http://api:3000
+      NODE_ENV: production
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+    restart: unless-stopped
+    networks:
+      - election-network
+
+networks:
+  election-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
